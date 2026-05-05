@@ -1,2 +1,5 @@
-// Ports layer - Repository contract (interface)
-export {};
+import type { Product } from "~/domain/product";
+
+export interface IProductRepository {
+  getAll(): Product[];
+}
