@@ -19,13 +19,15 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   const { products } = loaderData;
 
   return (
-    <div className="flex gap-4">
-      <div className="w-56 lg:w-1/5 shrink-0">
-        <ProductFilters />
-      </div>
+    <div className="container mx-auto px-4 py-6">
+      <div className="flex gap-6">
+        <div className="w-56 lg:w-1/5 shrink-0">
+          <ProductFilters />
+        </div>
 
-      <div className="flex-1">
-        <ProductList products={products} />
+        <div className="flex-1">
+          <ProductList products={products} />
+        </div>
       </div>
     </div>
   );
