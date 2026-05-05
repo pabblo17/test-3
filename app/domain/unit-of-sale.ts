@@ -1,3 +1,8 @@
-export const UNIT_OF_SALE_VALUES = ["stem", "bunch", "bouquet"] as const;
+import type { ProductImage } from "~/domain/product-image";
 
-export type UnitOfSale = (typeof UNIT_OF_SALE_VALUES)[number];
+export type UnitOfSale = string;
+export type UnitOfSaleMap = Record<UnitOfSale, {
+  price: number;
+  stock_quantity: number;
+  images: ProductImage[];
+}>;
