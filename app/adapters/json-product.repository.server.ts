@@ -16,4 +16,14 @@ export class JsonProductRepository implements IProductRepository {
   getAll(): Product[] {
     return this.read();
   }
+
+  private write(products: Product[]): void {
+    fs.writeFileSync(this.dbPath, JSON.stringify(products, null, 2));
+  }
+
+  delete(id: string): void {
+    const products = this.read();
+    const filtered = products.filter(p => p.id !== id);
+    this.write(filtered);
+  }
 }

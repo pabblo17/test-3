@@ -23,7 +23,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
           <span className="text-[9px] text-muted-foreground capitalize">{product.category}</span>
         </div>
-        <ProductCardMenu />
+        <ProductCardMenu productId={product.id} productName={product.name} />
       </CardHeader>
 
       <div>
