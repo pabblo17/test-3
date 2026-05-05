@@ -15,6 +15,27 @@ export function loader() {
   return { products };
 }
 
+export async function action({ request }: Route.ActionArgs) {
+  const formData = await request.formData();
+  const intent = formData.get("intent");
+
+  if (intent === "create") {
+    const name = formData.get("name") as string;
+    const category = formData.get("category") as string;
+    const description = formData.get("description") as string;
+    const unit_of_sale = JSON.parse(formData.get("unit_of_sale") as string);
+    
+    productRepository.create({
+      name,
+      category,
+      description,
+      unit_of_sale,
+    });
+  }
+
+  return null;
+}
+
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { products } = loaderData;
 

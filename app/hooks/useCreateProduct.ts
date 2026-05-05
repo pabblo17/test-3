@@ -1,0 +1,22 @@
+import { useFetcher } from "react-router";
+import type { Product } from "~/domain/product";
+
+export function useCreateProduct() {
+  const fetcher = useFetcher({ key: "create-product" });
+  
+  const createProduct = (product: Omit<Product, "id">) => {
+    const formData = new FormData();
+    formData.append("intent", "create");
+    formData.append("name", product.name);
+    formData.append("category", product.category);
+    formData.append("description", product.description);
+    formData.append("unit_of_sale", JSON.stringify(product.unit_of_sale));
+    
+    fetcher.submit(formData, { method: "post" });
+  };
+
+  return {
+    createProduct,
+    isLoading: fetcher.state !== "idle",
+  };
+}

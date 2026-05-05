@@ -15,6 +15,11 @@ export function ProductOptions() {
           className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
+      
+      <button className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-foreground text-background rounded-md hover:bg-foreground/90">
+        <Plus size={16} />
+        Create Product
+      </button>
     </div>
   );
 }
