@@ -19,6 +19,10 @@ export async function action({ request }: Route.ActionArgs) {
   const formData = await request.formData();
   const intent = formData.get("intent");
 
+  if (intent === "delete") {
+    productRepository.delete(formData.get("id") as string);
+  }
+
   if (intent === "create") {
     const name = formData.get("name") as string;
     const category = formData.get("category") as string;
