@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
 import type { Product } from "../app/domain/product";
 
 type SeedProduct = Omit<Product, "id">;
@@ -78,7 +77,7 @@ const seedProducts: SeedProduct[] = [
   },
 ];
 
-const products: Product[] = seedProducts.map((p) => ({ id: randomUUID(), ...p }));
+const products: Product[] = seedProducts.map((p, i) => ({ id: String(i + 1), ...p }));
 const outputPath = path.resolve("data/products.json");
 
 fs.writeFileSync(outputPath, JSON.stringify(products, null, 2), "utf-8");
