@@ -30,6 +30,7 @@ const imageRepository = new FileImageRepository();
 
 const products: Product[] = await Promise.all(
   seedProducts.map(async (p, i) => {
+    const productId = String(i + 1);
     const unit_of_sale: UnitOfSaleMap = {};
 
     for (const [unit, data] of Object.entries(p.unit_of_sale)) {
@@ -40,7 +41,7 @@ const products: Product[] = await Promise.all(
 
       if (localImagePaths.length > 0) {
         const buffers = localImagePaths.map((localPath) => fs.readFileSync(localPath));
-        const urls = await imageRepository.save(buffers, p.name, p.category, unit);
+        const urls = await imageRepository.save(buffers, productId, unit);
         unit_of_sale[unit] = {
           price: data.price,
           stock_quantity: data.stock_quantity,
@@ -58,7 +59,7 @@ const products: Product[] = await Promise.all(
       }
     }
 
-    return { id: String(i + 1), name: p.name, category: p.category, description: p.description, unit_of_sale };
+    return { id: productId, name: p.name, category: p.category, description: p.description, unit_of_sale };
   })
 );
 
