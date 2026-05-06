@@ -5,8 +5,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { productSchema, type ProductFormData } from "~/domain/product.schema";
 import { UnitOfSaleInput } from "./UnitOfSaleInput";
-import type { PendingImage } from "./ImageUpload";
-import { uploadImages } from "~/api/imageUpload";
+import type { PendingImage } from "~/domain/pending-image";
 import type { UnitOfSaleMap } from "~/domain/unit-of-sale";
 
 interface CreateProductFormProps {
@@ -46,21 +45,23 @@ export function CreateProductForm({ isOpen, onClose, categories, units }: Create
   const onSubmit = async (data: ProductFormData) => {
     try {
       const unit_of_sale: UnitOfSaleMap = {};
+      const filesByUnit: Record<string, File[]> = {};
 
       for (const uos of data.unitOfSales) {
-        const urls = await uploadImages(uos.pendingImages.map((p: PendingImage) => p.file), data.name, data.category, uos.unit);
+        const unitFiles = uos.pendingImages.map((p: PendingImage) => p.file).filter((f): f is File => f !== null);
+        filesByUnit[uos.unit] = unitFiles;
         unit_of_sale[uos.unit] = {
           price: Number(uos.price),
           stock_quantity: Number(uos.stock),
-          images: urls.map((url, i) => ({ url, alt_text: uos.pendingImages[i].alt_text })),
+          images: unitFiles.map((_, i) => ({ url: "", alt_text: uos.pendingImages[i].alt_text })),
         };
       }
 
-      createProduct({ name: data.name, category: data.category, description: data.description, unit_of_sale });
+      createProduct({ name: data.name, category: data.category, description: data.description, unit_of_sale, filesByUnit });
       onClose();
       reset();
     } catch (err) {
-      console.error("Failed to upload images:", err);
+      console.error("Failed to create product:", err);
     }
   };
 

@@ -1,13 +1,11 @@
 export async function uploadImages(
   files: File[],
-  productName: string,
-  category: string,
+  productId: string,
   unit: string
 ): Promise<string[]> {
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
-  formData.append("productName", productName);
-  formData.append("category", category);
+  formData.append("productId", productId);
   formData.append("unit", unit);
 
   const response = await fetch("/api/upload-images", { method: "POST", body: formData });

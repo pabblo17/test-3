@@ -1,5 +1,4 @@
 import { z } from "zod";
-import type { PendingImage } from "~/components/products/forms/ImageUpload";
 
 export const unitOfSaleSchema = z.object({
   unit: z.string(),
@@ -10,7 +9,7 @@ export const unitOfSaleSchema = z.object({
 
 export const productSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters").max(80, "Name must be at most 80 characters"),
-  category: z.enum(["roses", "tulips", "sunflowers", "hydrangeas", "mixed"]).or(z.literal("")),
+  category: z.string().min(1, "Category is required"),
   description: z.string().min(10, "Description must be at least 10 characters").max(200, "Description must be at most 200 characters"),
   unitOfSales: z.array(unitOfSaleSchema).min(1, "At least one unit of sale is required"),
 });
