@@ -1,6 +1,7 @@
 import { useController } from "react-hook-form";
 import { Trash2 } from "lucide-react";
-import { ImageUpload, type PendingImage } from "./ImageUpload";
+import { ImageUpload } from "./ImageUpload";
+import { UnitOfSaleList } from "./UnitOfSaleList";
 import type { Control, FieldPath } from "react-hook-form";
 import { type ProductFormData } from "~/domain/product.schema";
 
@@ -9,9 +10,11 @@ interface UnitOfSaleInputProps {
   index: number;
   canRemove: boolean;
   onRemove: () => void;
+  existingImages?: { url: string; alt_text: string }[];
+  onExistingImageRemove?: (index: number) => void;
 }
 
-export function UnitOfSaleInput({ control, index, canRemove, onRemove }: UnitOfSaleInputProps) {
+export function UnitOfSaleInput({ control, index, canRemove, onRemove, existingImages, onExistingImageRemove }: UnitOfSaleInputProps) {
   const unitField = useController({
     control,
     name: `unitOfSales.${index}.unit` as FieldPath<ProductFormData>,
@@ -73,6 +76,12 @@ export function UnitOfSaleInput({ control, index, canRemove, onRemove }: UnitOfS
 
       <div>
         <h5 className="text-xs font-medium mb-2">Images</h5>
+        {existingImages && onExistingImageRemove && (
+          <UnitOfSaleList
+            images={existingImages}
+            onRemove={onExistingImageRemove}
+          />
+        )}
         <ImageUpload
           onImagesChanged={(images) => imagesField.field.onChange(images)}
         />

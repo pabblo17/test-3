@@ -6,9 +6,11 @@ import { ProductImage } from "./ProductImage";
 
 interface ProductCardProps {
   product: Product;
+  categories: string[];
+  units: string[];
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({ product, categories, units }: ProductCardProps) {
   const availableUnits = Object.keys(product.unit_of_sale);
   const [selectedUnit, setSelectedUnit] = useState(availableUnits[0]);
   const [showDesc, setShowDesc] = useState(false);
@@ -23,7 +25,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
           <span className="text-[9px] text-muted-foreground capitalize">{product.category}</span>
         </div>
-        <ProductCardMenu productId={product.id} productName={product.name} />
+        <ProductCardMenu productId={product.id} productName={product.name} product={product} categories={categories} units={units} />
       </CardHeader>
 
       <div>

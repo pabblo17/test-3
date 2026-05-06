@@ -2,16 +2,22 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, Trash2, MoreVertical } from "lucide-react";
 import { useDeleteProduct } from "~/hooks/useDeleteProduct";
+import { EditProductForm } from "../forms/EditProductForm";
+import type { Product } from "~/domain/product";
 
 interface ProductCardMenuProps {
   productId: string;
   productName: string;
+  product: Product;
+  categories: string[];
+  units: string[];
 }
 
-export function ProductCardMenu({ productId, productName }: ProductCardMenuProps) {
+export function ProductCardMenu({ productId, productName, product, categories, units }: ProductCardMenuProps) {
   const { deleteProduct, isLoading } = useDeleteProduct();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
 
   function handleClose() {
     setOpen(false);
@@ -25,7 +31,7 @@ export function ProductCardMenu({ productId, productName }: ProductCardMenuProps
       </button>
       {open && (
         <div className="absolute right-0 top-5 z-10 bg-background border rounded shadow-md min-w-[120px]">
-          <button onClick={handleClose} className="flex items-center gap-2 w-full px-3 py-1.5 text-xs hover:bg-muted">
+          <button onClick={() => { handleClose(); setEditOpen(true); }} className="flex items-center gap-2 w-full px-3 py-1.5 text-xs hover:bg-muted">
             <Pencil size={12} /> Edit
           </button>
           <button onClick={() => setConfirming(true)} className="flex items-center gap-2 w-full px-3 py-1.5 text-xs hover:bg-muted">
@@ -55,6 +61,14 @@ export function ProductCardMenu({ productId, productName }: ProductCardMenuProps
         </div>,
         document.body
       )}
+
+      <EditProductForm
+        isOpen={editOpen}
+        onClose={() => setEditOpen(false)}
+        categories={categories}
+        units={units}
+        product={product}
+      />
     </div>
   );
 }

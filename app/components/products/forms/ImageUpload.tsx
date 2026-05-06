@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
+import type { PendingImage } from "~/domain/pending-image";
 
-export interface PendingImage {
-  file: File;
-  alt_text: string;
-  originalName: string;
-}
+export type { PendingImage };
 
 interface ImageUploadProps {
   onImagesChanged: (images: PendingImage[]) => void;

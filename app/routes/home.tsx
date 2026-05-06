@@ -1,13 +1,10 @@
 import type { Route } from "./+types/home";
 import { redirect } from "react-router";
 import { productRepository } from "~/lib/repository.server";
-import { FileImageRepository } from "~/adapters/file-image.repository.server";
 import { ProductOptions } from "~/components/products/list/ProductOptions";
 import { ProductList } from "~/components/products/list/ProductList";
 import categoriesJson from "../../data/categories.json";
 import unitsJson from "../../data/unit-of-sale.json";
-
-const imageRepository = new FileImageRepository();
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -27,17 +24,16 @@ export async function action({ request }: Route.ActionArgs) {
 
   if (intent === "delete") {
     const id = formData.get("id") as string;
-    // Delete image files before removing product from JSON
-    const product = productRepository.getAll().find(p => p.id === id);
-    if (product) {
-      const urls = Object.values(product.unit_of_sale).flatMap(unit => unit.images.map(img => img.url));
-      imageRepository.delete(urls);
-    }
     productRepository.delete(id);
   }
 
   if (intent === "create") {
     await productRepository.create(formData);
+    return redirect("/");
+  }
+
+  if (intent === "edit") {
+    await productRepository.update(formData);
     return redirect("/");
   }
 
@@ -55,7 +51,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         </div>
 
         <div className="flex-1">
-          <ProductList products={products} />
+          <ProductList products={products} categories={categories} units={units} />
         </div>
       </div>
     </div>
