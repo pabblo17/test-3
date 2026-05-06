@@ -1,15 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { ProductForm } from "../forms/ProductForm";
 
 interface ProductOptionsProps {
   categories: string[];
   units: string[];
+  onSearchChange: (search: string) => void;
 }
 
-export function ProductOptions({ categories, units }: ProductOptionsProps) {
+export function ProductOptions({ categories, units, onSearchChange }: ProductOptionsProps) {
   const [search, setSearch] = useState("");
   const [showCreateForm, setShowCreateForm] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => onSearchChange(search), 300);
+    return () => clearTimeout(timer);
+  }, [search, onSearchChange]);
 
   return (
     <div className="space-y-6">

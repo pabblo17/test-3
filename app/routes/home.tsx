@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
 import { redirect } from "react-router";
+import { useState, useCallback } from "react";
 import { productRepository } from "~/lib/repository.server";
 import { ProductOptions } from "~/components/products/list/ProductOptions";
 import { ProductList } from "~/components/products/list/ProductList";
@@ -42,16 +43,25 @@ export async function action({ request }: Route.ActionArgs) {
 
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { products, categories, units } = loaderData;
+  const [search, setSearch] = useState("");
+
+  const nameById = new Map(products.map(p => [p.id, p.name.toLowerCase()]));
+
+  const filteredProducts = search.trim() === ""
+    ? products
+    : products.filter(p => nameById.get(p.id)?.includes(search.toLowerCase().trim()));
+
+  const handleSearchChange = useCallback((value: string) => setSearch(value), []);
 
   return (
     <div className="container mx-auto px-4 py-6">
       <div className="flex gap-6">
         <div className="w-56 lg:w-1/5 shrink-0">
-          <ProductOptions categories={categories} units={units} />
+          <ProductOptions categories={categories} units={units} onSearchChange={handleSearchChange} />
         </div>
 
         <div className="flex-1">
-          <ProductList products={products} categories={categories} units={units} />
+          <ProductList products={filteredProducts} categories={categories} units={units} />
         </div>
       </div>
     </div>
