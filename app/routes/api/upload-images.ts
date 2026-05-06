@@ -9,7 +9,11 @@ export async function action({ request }: { request: Request }) {
   const category = formData.get("category") as string;
   const unit = formData.get("unit") as string;
 
-  const urls = await repository.save(files, productName, category, unit);
+  const buffers = await Promise.all(
+    files.map(async (file) => Buffer.from(await file.arrayBuffer()))
+  );
+
+  const urls = await repository.save(buffers, productName, category, unit);
 
   return Response.json({ urls });
 }

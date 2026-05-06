@@ -1,4 +1,4 @@
 export interface IImageRepository {
-  save(files: File[], productName: string, category: string, unit: string): Promise<string[]>;
+  save(buffers: Buffer[], productName: string, category: string, unit: string): Promise<string[]>;
   delete(urls: string[]): void;
 }

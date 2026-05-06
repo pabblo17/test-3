@@ -4,20 +4,14 @@ import type { IImageRepository } from "~/ports/image.repository";
 
 export class FileImageRepository implements IImageRepository {
   async save(
-    files: File[],
+    buffers: Buffer[],
     productName: string,
     category: string,
     unit: string
   ): Promise<string[]> {
     return Promise.all(
-      files.map(async (file, index) => {
-        const { fileName, url } = this.generateFileName(productName, category, unit, index);
-        const uploadDir = path.join(process.cwd(), "public", "images", "products", category);
-
-        fs.mkdirSync(uploadDir, { recursive: true });
-        fs.writeFileSync(path.join(uploadDir, fileName), Buffer.from(await file.arrayBuffer()));
-
-        return url;
+      buffers.map((buffer, index) => {
+        return this.saveBuffer(buffer, productName, category, unit, index);
       })
     );
   }
@@ -29,6 +23,22 @@ export class FileImageRepository implements IImageRepository {
         fs.unlinkSync(filePath);
       }
     }
+  }
+
+  private saveBuffer(
+    buffer: Buffer,
+    productName: string,
+    category: string,
+    unit: string,
+    index: number
+  ): string {
+    const { fileName, url } = this.generateFileName(productName, category, unit, index);
+    const uploadDir = path.join(process.cwd(), "public", "images", "products", category);
+
+    fs.mkdirSync(uploadDir, { recursive: true });
+    fs.writeFileSync(path.join(uploadDir, fileName), buffer);
+
+    return url;
   }
 
   private generateFileName(productName: string, category: string, unit: string, index: number): { fileName: string; url: string } {
