@@ -11,8 +11,9 @@ export async function action({ request }: { request: Request }) {
   const buffers = await Promise.all(
     files.map(async (file) => Buffer.from(await file.arrayBuffer()))
   );
+  const originalNames = files.map(f => f.name);
 
-  const urls = await repository.save(buffers, productId, unit);
+  const urls = await repository.save(buffers, productId, unit, originalNames);
 
   return Response.json({ urls });
 }

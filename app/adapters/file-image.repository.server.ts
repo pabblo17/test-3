@@ -6,11 +6,12 @@ export class FileImageRepository implements IImageRepository {
   async save(
     buffers: Buffer[],
     productId: string,
-    unit: string
+    unit: string,
+    originalNames: string[]
   ): Promise<string[]> {
     return Promise.all(
-      buffers.map((buffer) => {
-        return this.saveBuffer(buffer, productId, unit);
+      buffers.map((buffer, index) => {
+        return this.saveBuffer(buffer, productId, unit, originalNames[index]);
       })
     );
   }
@@ -27,21 +28,16 @@ export class FileImageRepository implements IImageRepository {
   private saveBuffer(
     buffer: Buffer,
     productId: string,
-    unit: string
+    unit: string,
+    originalName: string
   ): string {
-    const { fileName, url } = this.generateFileName(productId, unit);
-    const uploadDir = path.join(process.cwd(), "public", "images", "products", productId);
+    const fileName = originalName;
+    const url = `/images/products/${productId}/${unit}/${fileName}`;
+    const uploadDir = path.join(process.cwd(), "public", "images", "products", productId, unit);
 
     fs.mkdirSync(uploadDir, { recursive: true });
     fs.writeFileSync(path.join(uploadDir, fileName), buffer);
 
     return url;
-  }
-
-  private generateFileName(productId: string, unit: string): { fileName: string; url: string } {
-    const timestamp = Date.now();
-    const fileName = `${unit}-${timestamp}.jpg`;
-    const url = `/images/products/${productId}/${fileName}`;
-    return { fileName, url };
   }
 }

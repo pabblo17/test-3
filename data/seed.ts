@@ -41,7 +41,8 @@ const products: Product[] = await Promise.all(
 
       if (localImagePaths.length > 0) {
         const buffers = localImagePaths.map((localPath) => fs.readFileSync(localPath));
-        const urls = await imageRepository.save(buffers, productId, unit);
+        const originalNames = localImagePaths.map((localPath) => path.basename(localPath));
+        const urls = await imageRepository.save(buffers, productId, unit, originalNames);
         unit_of_sale[unit] = {
           price: data.price,
           stock_quantity: data.stock_quantity,

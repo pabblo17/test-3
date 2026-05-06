@@ -30,7 +30,8 @@ export class JsonProductRepository implements IProductRepository {
     const files = formData.getAll(`files_${unit}`) as Blob[];
     if (files.length === 0) return [];
     const buffers = await this.toBuffers(files);
-    const urls = await new FileImageRepository().save(buffers, productId, unit);
+    const originalNames = (files as File[]).map(f => f.name);
+    const urls = await new FileImageRepository().save(buffers, productId, unit, originalNames);
     return urls.map((url, i) => ({ url, alt_text: altTexts[i] || "" }));
   }
 
