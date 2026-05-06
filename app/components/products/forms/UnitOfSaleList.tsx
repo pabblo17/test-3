@@ -7,7 +7,7 @@ interface ExistingImage {
 
 interface UnitOfSaleListProps {
   images: ExistingImage[];
-  onRemove: (index: number) => void;
+  onRemove?: (index: number) => void;
 }
 
 export function UnitOfSaleList({ images, onRemove }: UnitOfSaleListProps) {
@@ -30,13 +30,15 @@ export function UnitOfSaleList({ images, onRemove }: UnitOfSaleListProps) {
             className="flex-1 px-2 py-1 border rounded text-xs bg-muted"
             placeholder="Alt text"
           />
-          <button
-            type="button"
-            onClick={() => onRemove(index)}
-            className="p-1 hover:bg-muted rounded text-red-500"
-          >
-            <X size={12} />
-          </button>
+          {onRemove && (
+            <button
+              type="button"
+              onClick={() => onRemove(index)}
+              className="p-1 hover:bg-muted rounded text-red-500"
+            >
+              <X size={12} />
+            </button>
+          )}
         </div>
       ))}
     </div>

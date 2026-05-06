@@ -2,7 +2,7 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Pencil, Trash2, MoreVertical } from "lucide-react";
 import { useDeleteProduct } from "~/hooks/useDeleteProduct";
-import { EditProductForm } from "../forms/EditProductForm";
+import { ProductForm } from "../forms/ProductForm";
 import type { Product } from "~/domain/product";
 
 interface ProductCardMenuProps {
@@ -62,7 +62,7 @@ export function ProductCardMenu({ productId, productName, product, categories, u
         document.body
       )}
 
-      <EditProductForm
+      <ProductForm
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
         categories={categories}

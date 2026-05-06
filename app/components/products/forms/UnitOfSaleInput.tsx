@@ -4,6 +4,7 @@ import { ImageUpload } from "./ImageUpload";
 import { UnitOfSaleList } from "./UnitOfSaleList";
 import type { Control, FieldPath } from "react-hook-form";
 import { type ProductFormData } from "~/domain/product.schema";
+import type { ProductImageUpload } from "~/domain/product-image-upload";
 
 interface UnitOfSaleInputProps {
   control: Control<ProductFormData>;
@@ -32,7 +33,7 @@ export function UnitOfSaleInput({ control, index, canRemove, onRemove, existingI
 
   const imagesField = useController({
     control,
-    name: `unitOfSales.${index}.pendingImages` as FieldPath<ProductFormData>,
+    name: `unitOfSales.${index}.imageUploads` as FieldPath<ProductFormData>,
   });
 
   return (
@@ -76,13 +77,14 @@ export function UnitOfSaleInput({ control, index, canRemove, onRemove, existingI
 
       <div>
         <h5 className="text-xs font-medium mb-2">Images</h5>
-        {existingImages && onExistingImageRemove && (
+        {existingImages && existingImages.length > 0 && (
           <UnitOfSaleList
             images={existingImages}
             onRemove={onExistingImageRemove}
           />
         )}
         <ImageUpload
+          initialImages={imagesField.field.value as ProductImageUpload[]}
           onImagesChanged={(images) => imagesField.field.onChange(images)}
         />
       </div>

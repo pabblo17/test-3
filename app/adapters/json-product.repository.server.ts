@@ -7,7 +7,11 @@ import { FileImageRepository } from "~/adapters/file-image.repository.server";
 const DEFAULT_DB_PATH = path.resolve("data/products.json");
 
 export class JsonProductRepository implements IProductRepository {
-  constructor(private readonly dbPath: string = DEFAULT_DB_PATH) {}
+  private imageRepository: FileImageRepository;
+
+  constructor(private readonly dbPath: string = DEFAULT_DB_PATH) {
+    this.imageRepository = new FileImageRepository();
+  }
 
   private read(): Product[] {
     const raw = fs.readFileSync(this.dbPath, "utf-8");
@@ -31,7 +35,7 @@ export class JsonProductRepository implements IProductRepository {
     if (files.length === 0) return [];
     const buffers = await this.toBuffers(files);
     const originalNames = (files as File[]).map(f => f.name);
-    const urls = await new FileImageRepository().save(buffers, productId, unit, originalNames);
+    const urls = await this.imageRepository.save(buffers, productId, unit, originalNames);
     return urls.map((url, i) => ({ url, alt_text: altTexts[i] || "" }));
   }
 
@@ -39,7 +43,7 @@ export class JsonProductRepository implements IProductRepository {
     const originalUrls = Object.values(original.unit_of_sale).flatMap(u => u.images.map(img => img.url));
     const incomingUrls = Object.values(unit_of_sale_raw).flatMap((u: any) => (u.images as any[]).map((img: any) => img.url));
     const removed = originalUrls.filter(url => !incomingUrls.includes(url));
-    if (removed.length > 0) new FileImageRepository().delete(removed);
+    if (removed.length > 0) this.imageRepository.delete(removed);
   }
 
   private async buildUnitOfSale(formData: FormData, productId: string, unit_of_sale_raw: any): Promise<any> {
@@ -75,7 +79,7 @@ export class JsonProductRepository implements IProductRepository {
     const product = products.find(p => p.id === id);
     if (product) {
       const urls = Object.values(product.unit_of_sale).flatMap(u => u.images.map(img => img.url));
-      new FileImageRepository().delete(urls);
+      this.imageRepository.delete(urls);
     }
     this.write(products.filter(p => p.id !== id));
   }

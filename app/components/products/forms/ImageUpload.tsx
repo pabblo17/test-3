@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { Upload, X, Image as ImageIcon } from "lucide-react";
-import type { PendingImage } from "~/domain/pending-image";
+import type { ProductImageUpload } from "~/domain/product-image-upload";
 
-export type { PendingImage };
+export type { ProductImageUpload };
 
 interface ImageUploadProps {
-  onImagesChanged: (images: PendingImage[]) => void;
+  onImagesChanged: (images: ProductImageUpload[]) => void;
+  initialImages?: ProductImageUpload[];
 }
 
-export function ImageUpload({ onImagesChanged }: ImageUploadProps) {
+export function ImageUpload({ onImagesChanged, initialImages }: ImageUploadProps) {
   const [uploadError, setUploadError] = useState("");
-  const [images, setImages] = useState<PendingImage[]>([]);
+  const [images, setImages] = useState<ProductImageUpload[]>(initialImages ?? []);
   const [isDragOver, setIsDragOver] = useState(false);
 
   
@@ -60,13 +61,12 @@ export function ImageUpload({ onImagesChanged }: ImageUploadProps) {
 
     setUploadError("");
 
-    const newPendingImages = files.map((file) => ({
+    const newImageUploads = files.map((file) => ({
       file,
       alt_text: "",
-      originalName: file.name,
     }));
 
-    const allImages = [...images, ...newPendingImages];
+    const allImages = [...images, ...newImageUploads];
     setImages(allImages);
     onImagesChanged(allImages);
   };
@@ -129,16 +129,19 @@ export function ImageUpload({ onImagesChanged }: ImageUploadProps) {
         <div className="space-y-3">
           <p className="text-sm font-medium">Uploaded Images ({images.length})</p>
           {images.map((image, index) => (
-            <div key={`${image.originalName}-${index}`} className="border rounded-lg p-3 bg-muted/30">
+            <div key={`${image.url || image.file?.name}-${index}`} className="border rounded-lg p-3 bg-muted/30">
               <div className="space-y-2">
                 {/* Compact 2-column layout */}
                 <div className="flex gap-3">
-                  <div className="w-16 h-16 bg-muted rounded flex items-center justify-center flex-shrink-0">
-                    <ImageIcon size={20} className="text-muted-foreground" />
+                  <div className="w-16 h-16 bg-muted rounded flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {image.url
+                      ? <img src={image.url} alt={image.alt_text} className="w-full h-full object-cover rounded" />
+                      : <ImageIcon size={20} className="text-muted-foreground" />
+                    }
                   </div>
                   <div className="flex-1 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-xs font-medium text-foreground">{image.originalName}</p>
+                      <p className="text-xs font-medium text-foreground">{image.url || image.file?.name}</p>
                       <button
                         type="button"
                         onClick={() => handleRemoveImage(index)}
@@ -152,7 +155,7 @@ export function ImageUpload({ onImagesChanged }: ImageUploadProps) {
                         type="text"
                         value={image.alt_text}
                         onChange={(e) => handleAltTextChange(index, e.target.value)}
-                        placeholder={`Describe ${image.originalName}...`}
+                        placeholder={`Describe ${image.url || image.file?.name}...`}
                         className={`w-full px-2 py-1 border rounded text-sm focus:outline-none focus:ring-1 focus:ring-primary ${
                           !image.alt_text ? "border-red-500" : ""
                         }`}

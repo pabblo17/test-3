@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { CreateProductForm } from "../forms/CreateProductForm";
+import { ProductForm } from "../forms/ProductForm";
 
 interface ProductOptionsProps {
   categories: string[];
@@ -31,7 +31,7 @@ export function ProductOptions({ categories, units }: ProductOptionsProps) {
         Create Product
       </button>
 
-      <CreateProductForm
+      <ProductForm
         isOpen={showCreateForm}
         onClose={() => setShowCreateForm(false)}
         categories={categories}
