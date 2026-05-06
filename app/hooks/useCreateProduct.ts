@@ -15,7 +15,7 @@ export function useCreateProduct() {
       files.forEach(file => formData.append(`files_${unit}`, file));
     }
 
-    fetcher.submit(formData, { method: "post", encType: "multipart/form-data" });
+    fetcher.submit(formData, { method: "post", encType: "multipart/form-data", action: "/products" });
   };
 
   return {
