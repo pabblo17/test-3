@@ -2,10 +2,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import type { Product } from "../app/domain/product";
+import type { UnitOfSaleMap } from "../app/domain/unit-of-sale";
+import { FileImageRepository } from "../app/adapters/file-image.repository.server";
 
 type SeedProduct = Omit<Product, "id">;
 
 const SEED_DIR = path.resolve("data/seed");
+const SEED_IMAGES_DIR = path.join(SEED_DIR, "products");
 const read = (file: string) => fs.readFileSync(path.join(SEED_DIR, file), "utf-8");
 
 const categories = parse(read("categories.yaml")) as string[];
@@ -23,7 +26,41 @@ for (const p of seedProducts) {
   }
 }
 
-const products: Product[] = seedProducts.map((p, i) => ({ id: String(i + 1), ...p }));
+const imageRepository = new FileImageRepository();
+
+const products: Product[] = await Promise.all(
+  seedProducts.map(async (p, i) => {
+    const unit_of_sale: UnitOfSaleMap = {};
+
+    for (const [unit, data] of Object.entries(p.unit_of_sale)) {
+      const localImagePaths = data.images.map((img: any) => {
+        const filename = path.basename(img.url);
+        return path.join(SEED_IMAGES_DIR, p.category, filename);
+      }).filter((localPath: string) => fs.existsSync(localPath));
+
+      if (localImagePaths.length > 0) {
+        const buffers = localImagePaths.map((localPath) => fs.readFileSync(localPath));
+        const urls = await imageRepository.save(buffers, p.name, p.category, unit);
+        unit_of_sale[unit] = {
+          price: data.price,
+          stock_quantity: data.stock_quantity,
+          images: urls.map((url: string, idx: number) => ({
+            url,
+            alt_text: data.images[idx]?.alt_text || "",
+          })),
+        };
+      } else {
+        unit_of_sale[unit] = {
+          price: data.price,
+          stock_quantity: data.stock_quantity,
+          images: data.images,
+        };
+      }
+    }
+
+    return { id: String(i + 1), name: p.name, category: p.category, description: p.description, unit_of_sale };
+  })
+);
 
 fs.writeFileSync(path.resolve("data/products.json"), JSON.stringify(products, null, 2), "utf-8");
 fs.writeFileSync(path.resolve("data/categories.json"), JSON.stringify(categories, null, 2), "utf-8");
