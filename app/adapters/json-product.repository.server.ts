@@ -25,8 +25,8 @@ export class JsonProductRepository implements IProductRepository {
     const products = this.read();
     const lastId = products.length === 0 ? 0 : parseInt(products[products.length - 1].id);
     const newProduct = {
-      ...product,
       id: (lastId + 1).toString(),
+      ...product,
     };
     products.push(newProduct);
     this.write(products);

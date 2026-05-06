@@ -1,4 +1,4 @@
-import { ProductCard } from "./ProductCard";
+import { ProductCard } from "../card/ProductCard";
 import type { Product } from "~/domain/product";
 
 interface ProductListProps {
