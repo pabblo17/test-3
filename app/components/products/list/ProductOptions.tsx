@@ -14,9 +14,19 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [searchTime, setSearchTime] = useState<number | null>(null);
+  const [debounceTime, setDebounceTime] = useState<number | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => onSearchChange(search), 300);
+    const debounceStartTime = performance.now();
+    const timer = setTimeout(() => {
+      const debounceEndTime = performance.now();
+      const queryStartTime = performance.now();
+      onSearchChange(search);
+      const queryEndTime = performance.now();
+      setDebounceTime(debounceEndTime - debounceStartTime);
+      setSearchTime(queryEndTime - queryStartTime);
+    }, 300);
     return () => clearTimeout(timer);
   }, [search, onSearchChange]);
 
@@ -38,6 +48,11 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
           placeholder="Search products..."
           className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
         />
+        {searchTime !== null && debounceTime !== null && (
+          <span className="text-[10px] text-muted-foreground">
+            Debounce: {debounceTime.toFixed(0)}ms | Query: {searchTime.toFixed(4)}ms
+          </span>
+        )}
       </div>
 
       <div>
