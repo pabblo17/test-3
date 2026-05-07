@@ -6,6 +6,7 @@ import postgres from "postgres";
 import * as schema from "../app/db/schema";
 import { CATEGORY_VALUES } from "../app/constants/constants";
 import { FileImageRepository } from "../app/adapters/file-image.repository.server";
+import type { ProductImage } from "../app/domain/product-image";
 
 type SeedProduct = {
   name: string;
@@ -14,7 +15,7 @@ type SeedProduct = {
   unit_of_sale: Record<number, {
     price: number;
     stock_quantity: number;
-    images: any[];
+    images: ProductImage[];
   }>;
 };
 
@@ -52,12 +53,12 @@ async function seedPostgres() {
 
     for (const [unit, data] of Object.entries(p.unit_of_sale)) {
       const unitKey = Number(unit);
-      const localImagePaths = data.images.map((img: any) => {
+      const localImagePaths = data.images.map((img: ProductImage) => {
         const filename = path.basename(img.url);
         return path.join(SEED_IMAGES_DIR, categoryName, filename);
       }).filter((localPath: string) => fs.existsSync(localPath));
 
-      let imagesData: any[] = [];
+      let imagesData: ProductImage[] = [];
 
       if (localImagePaths.length > 0) {
         imagesData = localImagePaths.map((localPath, idx) => {

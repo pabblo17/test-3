@@ -43,3 +43,14 @@ export const unitOfSaleImagesRelations = relations(unitOfSaleImages, ({ one }) =
     references: [unitOfSales.id],
   }),
 }));
+
+// Inferred types from Drizzle schema
+export type ProductRow = typeof products.$inferSelect;
+export type UnitOfSaleRow = typeof unitOfSales.$inferSelect;
+export type UnitOfSaleImageRow = typeof unitOfSaleImages.$inferSelect;
+
+export type ProductWithRelations = ProductRow & {
+  unitOfSales: (UnitOfSaleRow & {
+    images: UnitOfSaleImageRow[];
+  })[];
+};

@@ -7,7 +7,7 @@
     "dev": "npx react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "db:seed": "npx tsx data/seed.ts",
+    "db:seed": "npx tsx data/pg_data.ts",
     "db:push": "drizzle-kit push:pg"
   },
   "dependencies": {

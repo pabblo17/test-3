@@ -1,10 +1,13 @@
 import type { IProductRepository } from "~/ports/product.repository";
 import type { IImageRepository } from "~/ports/image.repository";
 import type { Product } from "~/domain/product";
+import type { UnitOfSaleMap } from "~/domain/product";
+import type { ProductImage } from "~/domain/product-image";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "~/db/schema";
 import { eq, and, inArray } from "drizzle-orm";
+import type { ProductWithRelations } from "~/db/schema";
 
 let db: ReturnType<typeof drizzle<typeof schema>> | null = null;
 
@@ -103,15 +106,15 @@ export class PostgresProductRepository implements IProductRepository {
     await getDb().delete(schema.products).where(eq(schema.products.id, numericId));
   }
 
-  private async buildProduct(productRow: any): Promise<Product> {
-    const unit_of_sale: any = {};
+  private async buildProduct(productRow: ProductWithRelations): Promise<Product> {
+    const unit_of_sale: UnitOfSaleMap = {};
     
     if (productRow.unitOfSales) {
       for (const uos of productRow.unitOfSales) {
         unit_of_sale[uos.unit] = {
           price: parseFloat(uos.price),
           stock_quantity: uos.stockQuantity,
-          images: (uos.images || []).map((img: any) => ({
+          images: (uos.images || []).map((img): ProductImage => ({
             url: img.url,
             alt_text: img.altText,
             order: img.order,
@@ -129,7 +132,7 @@ export class PostgresProductRepository implements IProductRepository {
     };
   }
 
-  private async buildUnitOfSale(formData: FormData, productId: string, unit_of_sale_raw: any): Promise<void> {
+  private async buildUnitOfSale(formData: FormData, productId: string, unit_of_sale_raw: Record<number, { price: string; stock_quantity: number; images: ProductImage[] }>): Promise<void> {
     const numericProductId = parseInt(productId);
     
     const allExistingUnits = await getDb().select()
@@ -202,7 +205,7 @@ export class PostgresProductRepository implements IProductRepository {
     }
   }
 
-  private async syncUnitImages(formData: FormData, productId: string, unit: string, newImages: any[]): Promise<any[]> {
+  private async syncUnitImages(formData: FormData, productId: string, unit: string, newImages: ProductImage[]): Promise<ProductImage[]> {
     const newToUpload = newImages.filter(img => img.url === "" && img.alt_text !== "");
     
     if (newToUpload.length === 0) {

@@ -3,6 +3,8 @@ import path from "node:path";
 import type { IProductRepository } from "~/ports/product.repository";
 import type { IImageRepository } from "~/ports/image.repository";
 import type { Product } from "~/domain/product";
+import type { UnitOfSaleMap } from "~/domain/product";
+import type { ProductImage } from "~/domain/product-image";
 
 export class JsonProductRepository implements IProductRepository {
   constructor(private imageRepository: IImageRepository) {}
@@ -26,14 +28,15 @@ export class JsonProductRepository implements IProductRepository {
     return this.read().find(p => p.id === id);
   }
 
-  private async buildUnitOfSale(formData: FormData, productId: string, unit_of_sale_raw: any, originalProduct?: Product): Promise<any> {
-    const unit_of_sale: any = {};
+  private async buildUnitOfSale(formData: FormData, productId: string, unit_of_sale_raw: Record<number, { price: string; stock_quantity: number; images: ProductImage[] }>, originalProduct?: Product): Promise<UnitOfSaleMap> {
+    const unit_of_sale: UnitOfSaleMap = {};
     for (const [unit, data] of Object.entries(unit_of_sale_raw)) {
-      const unitData = data as any;
-      const images = unitData.images as any[];
+      const unitKey = Number(unit);
+      const unitData = data as { price: string; stock_quantity: number; images: ProductImage[] };
+      const images = unitData.images;
       
       // Get original images for this unit if updating
-      const originalImages = originalProduct?.unit_of_sale?.[unit]?.images || [];
+      const originalImages = originalProduct?.unit_of_sale?.[unitKey]?.images || [];
       
       // Use sync strategy
       const processedImages = await this.syncUnitImages(formData, productId, unit, originalImages, images);
@@ -51,9 +54,9 @@ export class JsonProductRepository implements IProductRepository {
     formData: FormData,
     productId: string,
     unit: string,
-    originalImages: any[],
-    newImages: any[]
-  ): Promise<any[]> {
+    originalImages: ProductImage[],
+    newImages: ProductImage[]
+  ): Promise<ProductImage[]> {
     // Filter valid images (have both URL and alt_text)
     const originalValid = originalImages.filter(img => img.url !== "" && img.alt_text !== "");
     const newToUpload = newImages.filter(img => img.url === "" && img.alt_text !== "");
@@ -72,7 +75,7 @@ export class JsonProductRepository implements IProductRepository {
     const uploadedImages = await this.saveUnitImages(formData, productId, unit, newToUpload.map(img => img.alt_text || ""));
     
     // Build final array maintaining newImages order using the order field
-    const finalImages: any[] = [];
+    const finalImages: ProductImage[] = [];
     let uploadIndex = 0;
     const keptUrls = new Set<string>();
     
@@ -129,7 +132,7 @@ export class JsonProductRepository implements IProductRepository {
     const products = this.read();
     const id = products.length === 0 ? "1" : (parseInt(products[products.length - 1].id) + 1).toString();
     const name = formData.get("name") as string;
-    const category = formData.get("category") as string;
+    const category = parseInt(formData.get("category") as string);
     const description = formData.get("description") as string;
     const unit_of_sale_raw = JSON.parse(formData.get("unit_of_sale") as string);
     const unit_of_sale = await this.buildUnitOfSale(formData, id, unit_of_sale_raw);
@@ -150,7 +153,7 @@ export class JsonProductRepository implements IProductRepository {
   async update(formData: FormData): Promise<void> {
     const id = formData.get("id") as string;
     const name = formData.get("name") as string;
-    const category = formData.get("category") as string;
+    const category = parseInt(formData.get("category") as string);
     const description = formData.get("description") as string;
     const unit_of_sale_raw = JSON.parse(formData.get("unit_of_sale") as string);
     const products = this.read();

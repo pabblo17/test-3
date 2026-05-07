@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import type { Product, UnitOfSaleMap } from "../app/domain/product";
+import type { ProductImage } from "../app/domain/product-image";
 import { CATEGORY_VALUES, UNIT_OF_SALE_VALUES } from "../app/constants/constants";
 import { FileImageRepository } from "../app/adapters/file-image.repository.server";
 
@@ -14,7 +15,7 @@ type SeedProduct = {
   unit_of_sale: Record<number, {
     price: number;
     stock_quantity: number;
-    images: any[];
+    images: ProductImage[];
   }>;
 };
 
@@ -47,7 +48,7 @@ if (USE_DATABASE) {
 
       for (const [unit, data] of Object.entries(p.unit_of_sale)) {
         const unitKey = Number(unit);
-        const localImagePaths = data.images.map((img: any) => {
+        const localImagePaths = data.images.map((img: ProductImage) => {
           const filename = path.basename(img.url);
           return path.join(SEED_IMAGES_DIR, categoryName, filename);
         }).filter((localPath: string) => fs.existsSync(localPath));
