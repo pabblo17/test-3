@@ -8,14 +8,16 @@ interface ProductOptionsProps {
   units: number[];
   onSearchChange: (search: string) => void;
   onCategoryChange: (cats: number[]) => void;
+  onSortChange: (sort: "name" | "price-stem" | "price-bunch" | "price-bouquet") => void;
 }
 
-export function ProductOptions({ categories, units, onSearchChange, onCategoryChange }: ProductOptionsProps) {
+export function ProductOptions({ categories, units, onSearchChange, onCategoryChange, onSortChange }: ProductOptionsProps) {
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [searchTime, setSearchTime] = useState<number | null>(null);
   const [debounceTime, setDebounceTime] = useState<number | null>(null);
+  const [sort, setSort] = useState<"name" | "price-stem" | "price-bunch" | "price-bouquet">("name");
 
   useEffect(() => {
     const debounceStartTime = performance.now();
@@ -29,6 +31,10 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
     }, 300);
     return () => clearTimeout(timer);
   }, [search, onSearchChange]);
+
+  useEffect(() => {
+    onSortChange(sort);
+  }, [sort, onSortChange]);
 
   function toggleCategory(cat: number) {
     const next = selectedCategories.includes(cat)
@@ -50,9 +56,23 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
         />
         {searchTime !== null && debounceTime !== null && (
           <span className="text-[10px] text-muted-foreground">
-            Debounce: {debounceTime.toFixed(0)}ms | Query: {searchTime.toFixed(4)}ms
+            Debounce: {debounceTime.toFixed(0)}ms | Query: {searchTime.toFixed(2)}ms
           </span>
         )}
+      </div>
+
+      <div>
+        <p className="text-sm font-medium mb-2">Sort by</p>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as "name" | "price-stem" | "price-bunch" | "price-bouquet")}
+          className="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary text-sm"
+        >
+          <option value="name">Name</option>
+          <option value="price-stem">Stem Price (low to high)</option>
+          <option value="price-bunch">Bunch Price (low to high)</option>
+          <option value="price-bouquet">Bouquet Price (low to high)</option>
+        </select>
       </div>
 
       <div>

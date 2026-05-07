@@ -45,6 +45,7 @@ export default function Products({ loaderData }: { loaderData: { products: Produ
   const { products, categories, units } = loaderData;
   const [search, setSearch] = useState("");
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+  const [sort, setSort] = useState<"name" | "price-stem" | "price-bunch" | "price-bouquet">("name");
 
   const nameById = new Map(products.map(p => [p.id, p.name.toLowerCase()]));
 
@@ -53,10 +54,28 @@ export default function Products({ loaderData }: { loaderData: { products: Produ
                          p.description.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = selectedCategories.length === 0 || selectedCategories.includes(p.category);
     return matchesSearch && matchesCategory;
+  }).sort((a, b) => {
+    if (sort === "name") {
+      return a.name.localeCompare(b.name);
+    } else if (sort === "price-stem") {
+      const priceA = a.unit_of_sale[1]?.price || 0;
+      const priceB = b.unit_of_sale[1]?.price || 0;
+      return priceA - priceB;
+    } else if (sort === "price-bunch") {
+      const priceA = a.unit_of_sale[2]?.price || 0;
+      const priceB = b.unit_of_sale[2]?.price || 0;
+      return priceA - priceB;
+    } else if (sort === "price-bouquet") {
+      const priceA = a.unit_of_sale[3]?.price || 0;
+      const priceB = b.unit_of_sale[3]?.price || 0;
+      return priceA - priceB;
+    }
+    return 0;
   });
 
   const handleSearchChange = (newSearch: string) => setSearch(newSearch);
   const handleCategoryChange = (cats: number[]) => setSelectedCategories(cats);
+  const handleSortChange = (newSort: "name" | "price-stem" | "price-bunch" | "price-bouquet") => setSort(newSort);
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -67,6 +86,7 @@ export default function Products({ loaderData }: { loaderData: { products: Produ
             units={units} 
             onSearchChange={handleSearchChange} 
             onCategoryChange={handleCategoryChange} 
+            onSortChange={handleSortChange}
           />
         </div>
 
