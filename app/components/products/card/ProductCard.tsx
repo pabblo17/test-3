@@ -3,18 +3,19 @@ import { Card, CardHeader, CardContent, CardFooter } from "~/components/ui/card"
 import { ProductCardMenu } from "./ProductCardMenu";
 import type { Product } from "~/domain/product";
 import { ProductImage } from "./ProductImage";
+import { getCategoryLabel, getUnitOfSaleLabel } from "~/constants/constants";
 
 interface ProductCardProps {
   product: Product;
-  categories: string[];
-  units: string[];
+  categories: number[];
+  units: number[];
 }
 
 export function ProductCard({ product, categories, units }: ProductCardProps) {
   const availableUnits = Object.keys(product.unit_of_sale);
   const [selectedUnit, setSelectedUnit] = useState(availableUnits[0]);
   const [showDesc, setShowDesc] = useState(false);
-  const unitData = product.unit_of_sale[selectedUnit];
+  const unitData = product.unit_of_sale[Number(selectedUnit)];
 
   return (
     <Card className="gap-0 py-0">
@@ -23,7 +24,7 @@ export function ProductCard({ product, categories, units }: ProductCardProps) {
           <div>
             <h3 className="text-xs font-medium leading-snug line-clamp-2">{product.name}</h3>
           </div>
-          <span className="text-[9px] text-muted-foreground capitalize">{product.category}</span>
+          <span className="text-[9px] text-muted-foreground capitalize">{getCategoryLabel(product.category)}</span>
         </div>
         <ProductCardMenu productId={product.id} productName={product.name} product={product} categories={categories} units={units} />
       </CardHeader>
@@ -44,7 +45,7 @@ export function ProductCard({ product, categories, units }: ProductCardProps) {
       </div>
 
       <CardContent className="p-2">
-        <span className="text-sm font-bold">${unitData.price}/{selectedUnit}</span>
+        <span className="text-sm font-bold">${unitData.price}/{getUnitOfSaleLabel(Number(selectedUnit))}</span>
         <span className="text-[10px] text-muted-foreground ml-2">Stock: {unitData.stock_quantity}</span>
       </CardContent>
 
@@ -61,7 +62,7 @@ export function ProductCard({ product, categories, units }: ProductCardProps) {
                   : "border-border text-muted-foreground"
               }`}
             >
-              {unit}
+              {getUnitOfSaleLabel(Number(unit))}
             </button>
           ))}
         </div>

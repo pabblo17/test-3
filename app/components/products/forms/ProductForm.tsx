@@ -8,18 +8,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { productSchema, editProductSchema, unitOfSaleMapSchema, type ProductFormData } from "~/domain/product.schema";
 import { UnitOfSaleInput } from "./UnitOfSaleInput";
 import type { ProductImageUpload } from "~/domain/product-image-upload";
-import type { UnitOfSaleMap } from "~/domain/unit-of-sale";
-import type { Product } from "~/domain/product";
+import type { UnitOfSaleMap, Product } from "~/domain/product";
+import { getCategoryKeys, getCategoryLabel, getUnitOfSaleKeys, getUnitOfSaleLabel } from "~/constants/constants";
+import type { Category } from "~/constants/constants";
 
 interface ProductFormProps {
   isOpen: boolean;
   onClose: () => void;
-  categories: string[];
-  units: string[];
   product?: Product;
 }
 
-export function ProductForm({ isOpen, onClose, categories, units, product }: ProductFormProps) {
+export function ProductForm({ isOpen, onClose, product }: ProductFormProps) {
   const { createProduct, isLoading: isCreating } = useCreateProduct();
   const { editProduct, isLoading: isEditing } = useEditProduct();
   const isEdit = !!product;
@@ -34,7 +33,7 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
     reset,
   } = useForm<ProductFormData>({
     resolver: zodResolver(isEdit ? editProductSchema : productSchema),
-    defaultValues: { name: "", category: "", description: "", unitOfSales: [] },
+    defaultValues: { name: "", category: 0, description: "", unitOfSales: [] },
     mode: "onChange",
   });
 
@@ -49,35 +48,35 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
         category: product.category as any,
         description: product.description,
         unitOfSales: Object.entries(product.unit_of_sale).map(([unit, data]) => ({
-          unit,
+          unit: Number(unit),
           price: String(data.price),
           stock: String(data.stock_quantity),
           imageUploads: data.images.map(img => ({ file: null as any, alt_text: img.alt_text, url: img.url })) as ProductImageUpload[],
         })),
       });
     } else {
-      reset({ name: "", category: "", description: "", unitOfSales: [] });
+      reset({ name: "", category: 0, description: "", unitOfSales: [] });
     }
-  }, [isOpen, product, reset, categories]);
+  }, [isOpen, product, reset]);
 
   const onSubmit = async (data: ProductFormData) => {
     try {
       const unit_of_sale: UnitOfSaleMap = {};
-      const filesByUnit: Record<string, File[]> = {};
+      const filesByUnit: Record<number, File[]> = {};
 
       for (const uos of data.unitOfSales) {
-        const existingImages = uos.imageUploads.filter((p: ProductImageUpload) => p.url !== undefined);
-        const newUploads = uos.imageUploads.filter((p: ProductImageUpload) => p.url === undefined);
-        const newFiles = newUploads.map((p: ProductImageUpload) => p.file).filter((f): f is File => f !== null);
+        const unitKey = Number(uos.unit);
+        const newFiles = uos.imageUploads.filter((p: ProductImageUpload) => p.file !== null).map((p: ProductImageUpload) => p.file).filter((f): f is File => f !== null);
 
-        filesByUnit[uos.unit] = newFiles;
-        unit_of_sale[uos.unit] = {
+        filesByUnit[unitKey] = newFiles;
+        unit_of_sale[unitKey] = {
           price: Number(uos.price),
           stock_quantity: Number(uos.stock),
-          images: [
-            ...existingImages.map(p => ({ url: p.url!, alt_text: p.alt_text })),
-            ...newUploads.map(p => ({ url: "", alt_text: p.alt_text })),
-          ],
+          images: uos.imageUploads.map((p, i) => ({
+            url: p.url || "",
+            alt_text: p.alt_text,
+            order: i,
+          })),
         };
       }
 
@@ -89,9 +88,9 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
 
       setSubmitError("");
       if (isEdit) {
-        editProduct(product!.id, { name: data.name, category: data.category, description: data.description, unit_of_sale, filesByUnit });
+        editProduct(product!.id, { name: data.name, category: data.category as Category, description: data.description, unit_of_sale, filesByUnit });
       } else {
-        createProduct({ name: data.name, category: data.category, description: data.description, unit_of_sale, filesByUnit });
+        createProduct({ name: data.name, category: data.category as Category, description: data.description, unit_of_sale, filesByUnit });
       }
       onClose();
       reset();
@@ -127,12 +126,12 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
             <div>
               <label className="block text-sm font-medium mb-1">Category</label>
               <select
-                {...register("category")}
+                {...register("category", { valueAsNumber: true })}
                 className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-primary ${errors.category ? "border-red-500" : ""}`}
               >
                 <option value="">Select a category</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
+                {getCategoryKeys().map((cat) => (
+                  <option key={cat} value={cat}>{getCategoryLabel(cat)}</option>
                 ))}
               </select>
               {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category.message}</p>}
@@ -161,16 +160,16 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
                   onRemove={() => remove(index)}
                 />
               ))}
-              {usedUnits.length < units.length && (
+              {usedUnits.length < getUnitOfSaleKeys().length && (
                 <div className="flex gap-2">
-                  {units.filter((u) => !usedUnits.includes(u)).map((u) => (
+                  {getUnitOfSaleKeys().filter((u) => !usedUnits.includes(u)).map((u) => (
                     <button
                       key={u}
                       type="button"
                       onClick={() => append({ unit: u, price: "", stock: "", imageUploads: [] })}
                       className="text-xs px-3 py-1 border rounded hover:bg-muted capitalize flex items-center gap-1"
                     >
-                      <Plus size={12} /> {u}
+                      <Plus size={12} /> {getUnitOfSaleLabel(u)}
                     </button>
                   ))}
                 </div>
@@ -183,7 +182,7 @@ export function ProductForm({ isOpen, onClose, categories, units, product }: Pro
               </button>
               <button
                 type="submit"
-                disabled={isLoading || !isValid}
+                disabled={isLoading || (!isEdit && !isValid)}
                 className="px-4 py-2 bg-foreground text-background rounded-md hover:bg-foreground/90 disabled:opacity-50 flex items-center gap-2"
               >
                 {isLoading

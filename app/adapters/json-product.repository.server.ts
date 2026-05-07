@@ -18,11 +18,11 @@ export class JsonProductRepository implements IProductRepository {
     fs.writeFileSync(filePath, JSON.stringify(products, null, 2));
   }
 
-  getAll(): Product[] {
+  async getAll(): Promise<Product[]> {
     return this.read();
   }
 
-  getById(id: string): Product | undefined {
+  async getById(id: string): Promise<Product | undefined> {
     return this.read().find(p => p.id === id);
   }
 
@@ -47,16 +47,6 @@ export class JsonProductRepository implements IProductRepository {
     return unit_of_sale;
   }
 
-  private async processImageOrder(
-    formData: FormData,
-    productId: string,
-    unit: string,
-    images: any[]
-  ): Promise<any[]> {
-    // For create operations, all images are new
-    return await this.syncUnitImages(formData, productId, unit, [], images);
-  }
-
   private async syncUnitImages(
     formData: FormData,
     productId: string,
@@ -64,52 +54,55 @@ export class JsonProductRepository implements IProductRepository {
     originalImages: any[],
     newImages: any[]
   ): Promise<any[]> {
-    const originalUrls = originalImages.map(img => img.url);
-    const newUrls = newImages.map(img => img.url).filter(url => url !== "");
+    // Filter valid images (have both URL and alt_text)
+    const originalValid = originalImages.filter(img => img.url !== "" && img.alt_text !== "");
+    const newToUpload = newImages.filter(img => img.url === "" && img.alt_text !== "");
     
-    if (originalUrls.length === 0) {
+    if (originalValid.length === 0) {
+      // All new images, save them all
       const altTexts = newImages.map(img => img.alt_text || "");
-      return await this.saveUnitImages(formData, productId, unit, altTexts);
+      const uploadedImages = await this.saveUnitImages(formData, productId, unit, altTexts);
+      return uploadedImages.map((img, i) => ({ ...img, order: newImages[i].order || i }));
     }
     
-    if (this.arraysAreEqual(originalUrls, newUrls)) {
-      return originalImages;
-    }
+    // Create a map of original images by URL for quick lookup
+    const originalMap = new Map(originalValid.map(img => [img.url, img]));
     
-    const newImageAltTexts = newImages
-      .filter(img => img.url === "")
-      .map(img => img.alt_text || "");
+    // Upload new images
+    const uploadedImages = await this.saveUnitImages(formData, productId, unit, newToUpload.map(img => img.alt_text || ""));
     
-    const savedNewImages = await this.saveUnitImages(formData, productId, unit, newImageAltTexts);
-    
+    // Build final array maintaining newImages order using the order field
     const finalImages: any[] = [];
-    let newImageIndex = 0;
+    let uploadIndex = 0;
+    const keptUrls = new Set<string>();
     
     for (const newImage of newImages) {
-      if (newImage.url !== "") {
-        const existingImage = originalImages.find(img => img.url === newImage.url);
-        if (existingImage) {
-          finalImages.push(existingImage);
+      if (newImage.url !== "" && newImage.alt_text !== "") {
+        // Existing image - keep it from original
+        const existing = originalMap.get(newImage.url);
+        if (existing) {
+          finalImages.push({ ...existing, order: newImage.order });
+          keptUrls.add(newImage.url);
         }
-      } else {
-        if (newImageIndex < savedNewImages.length) {
-          finalImages.push(savedNewImages[newImageIndex]);
-          newImageIndex++;
+      } else if (newImage.url === "" && newImage.alt_text !== "") {
+        // New image - use uploaded
+        if (uploadIndex < uploadedImages.length) {
+          finalImages.push({ ...uploadedImages[uploadIndex], order: newImage.order });
+          uploadIndex++;
         }
       }
     }
     
-    const removedUrls = originalUrls.filter(url => !newUrls.includes(url));
-    if (removedUrls.length > 0) {
-      this.imageRepository.delete(removedUrls);
+    // Delete images that are in original but not in new
+    const toDelete = originalValid.filter(img => !keptUrls.has(img.url));
+    if (toDelete.length > 0) {
+      this.imageRepository.delete(toDelete.map(img => img.url));
     }
     
+    // Sort by order field
+    finalImages.sort((a, b) => a.order - b.order);
+    
     return finalImages;
-  }
-
-  private arraysAreEqual(arr1: string[], arr2: string[]): boolean {
-    if (arr1.length !== arr2.length) return false;
-    return arr1.every((url, index) => url === arr2[index]);
   }
 
   private async saveUnitImages(
@@ -132,26 +125,6 @@ export class JsonProductRepository implements IProductRepository {
     return Promise.all(files.map(async (f) => Buffer.from(await f.arrayBuffer())));
   }
 
-  private deleteRemovedImages(original: Product, unit_of_sale_raw: any): void {
-    const originalUrls = this.extractOriginalUrls(original);
-    const incomingUrls = this.extractIncomingUrls(unit_of_sale_raw);
-    const removed = originalUrls.filter(url => !incomingUrls.includes(url));
-    
-    if (removed.length > 0) {
-      this.imageRepository.delete(removed);
-    }
-  }
-
-  private extractOriginalUrls(product: Product): string[] {
-    return Object.values(product.unit_of_sale).flatMap(u => u.images.map(img => img.url));
-  }
-
-  private extractIncomingUrls(unit_of_sale_raw: any): string[] {
-    return Object.values(unit_of_sale_raw).flatMap((u: any) => 
-      (u.images as any[]).map((img: any) => img.url)
-    );
-  }
-
   async create(formData: FormData): Promise<void> {
     const products = this.read();
     const id = products.length === 0 ? "1" : (parseInt(products[products.length - 1].id) + 1).toString();
@@ -164,7 +137,7 @@ export class JsonProductRepository implements IProductRepository {
     this.write(products);
   }
 
-  delete(id: string): void {
+  async delete(id: string): Promise<void> {
     const products = this.read();
     const product = products.find(p => p.id === id);
     if (product) {

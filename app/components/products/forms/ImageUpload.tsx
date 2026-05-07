@@ -8,9 +8,10 @@ export type { ProductImageUpload };
 interface ImageUploadProps {
   onImagesChanged: (images: ProductImageUpload[]) => void;
   initialImages?: ProductImageUpload[];
+  uploadId?: string;
 }
 
-export function ImageUpload({ onImagesChanged, initialImages }: ImageUploadProps) {
+export function ImageUpload({ onImagesChanged, initialImages, uploadId = "file-upload" }: ImageUploadProps) {
   const [uploadError, setUploadError] = useState("");
   const [images, setImages] = useState<ProductImageUpload[]>(initialImages ?? []);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -89,10 +90,10 @@ export function ImageUpload({ onImagesChanged, initialImages }: ImageUploadProps
           accept="image/*"
           onChange={handleFileSelect}
           className="hidden"
-          id="file-upload"
+          id={uploadId}
         />
         <label
-          htmlFor="file-upload"
+          htmlFor={uploadId}
           className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-4 text-center cursor-pointer hover:border-muted-foreground/50 block"
         >
           <Upload size={20} className="mx-auto mb-2 text-muted-foreground" />

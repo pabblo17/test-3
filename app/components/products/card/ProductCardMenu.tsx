@@ -9,8 +9,8 @@ interface ProductCardMenuProps {
   productId: string;
   productName: string;
   product: Product;
-  categories: string[];
-  units: string[];
+  categories: number[];
+  units: number[];
 }
 
 export function ProductCardMenu({ productId, productName, product, categories, units }: ProductCardMenuProps) {
@@ -65,8 +65,6 @@ export function ProductCardMenu({ productId, productName, product, categories, u
       <ProductForm
         isOpen={editOpen}
         onClose={() => setEditOpen(false)}
-        categories={categories}
-        units={units}
         product={product}
       />
     </div>

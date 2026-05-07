@@ -5,6 +5,7 @@ import { UnitOfSaleList } from "./UnitOfSaleList";
 import type { Control, FieldPath } from "react-hook-form";
 import { type ProductFormData } from "~/domain/product.schema";
 import type { ProductImageUpload } from "~/domain/product-image-upload";
+import { getUnitOfSaleLabel } from "~/constants/constants";
 
 interface UnitOfSaleInputProps {
   control: Control<ProductFormData>;
@@ -39,7 +40,7 @@ export function UnitOfSaleInput({ control, index, canRemove, onRemove, existingI
   return (
     <div className="border rounded-lg p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium capitalize">{unitField.field.value}</span>
+        <span className="text-sm font-medium capitalize">{getUnitOfSaleLabel(unitField.field.value as any)}</span>
         {canRemove && (
           <button
             type="button"
@@ -86,6 +87,7 @@ export function UnitOfSaleInput({ control, index, canRemove, onRemove, existingI
         <ImageUpload
           initialImages={imagesField.field.value as ProductImageUpload[]}
           onImagesChanged={(images) => imagesField.field.onChange(images)}
+          uploadId={`file-upload-${index}`}
         />
       </div>
     </div>

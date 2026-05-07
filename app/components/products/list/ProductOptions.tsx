@@ -1,17 +1,18 @@
 import { useState, useEffect } from "react";
 import { Plus } from "lucide-react";
 import { ProductForm } from "../forms/ProductForm";
+import { getCategoryLabel } from "~/constants/constants";
 
 interface ProductOptionsProps {
-  categories: string[];
-  units: string[];
+  categories: number[];
+  units: number[];
   onSearchChange: (search: string) => void;
-  onCategoryChange: (cats: string[]) => void;
+  onCategoryChange: (cats: number[]) => void;
 }
 
 export function ProductOptions({ categories, units, onSearchChange, onCategoryChange }: ProductOptionsProps) {
   const [search, setSearch] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
     return () => clearTimeout(timer);
   }, [search, onSearchChange]);
 
-  function toggleCategory(cat: string) {
+  function toggleCategory(cat: number) {
     const next = selectedCategories.includes(cat)
       ? selectedCategories.filter(c => c !== cat)
       : [...selectedCategories, cat];
@@ -53,7 +54,7 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
                   : "hover:bg-muted text-foreground"
               }`}
             >
-              {cat}
+              {getCategoryLabel(cat)}
             </button>
           ))}
         </div>
@@ -70,8 +71,6 @@ export function ProductOptions({ categories, units, onSearchChange, onCategoryCh
       <ProductForm
         isOpen={showCreateForm}
         onClose={() => setShowCreateForm(false)}
-        categories={categories}
-        units={units}
       />
     </div>
   );

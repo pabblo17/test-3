@@ -3,8 +3,8 @@ import type { Product } from "~/domain/product";
 
 interface ProductListProps {
   products: Product[];
-  categories: string[];
-  units: string[];
+  categories: number[];
+  units: number[];
 }
 
 export function ProductList({ products, categories, units }: ProductListProps) {

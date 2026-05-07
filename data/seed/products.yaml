@@ -1,20 +1,20 @@
 - name: Eskimo White Rose
-  category: roses
-  description: Eskimo White Rose is a classic and elegant bloom known for its pristine white petals and beautifully structured form. Each rose features a high-centered bud that opens gracefully into a full, velvety bloom with soft ivory undertones, creating a clean and timeless look. Its crisp color and smooth texture make it a versatile choice for weddings, events, and refined floral arrangements. Eskimo White Roses pair effortlessly with blush spray roses for a romantic touch, blue delphinium for gentle contrast, and ruscus for a fresh, natural finish.
+  category: 0
+  description: Eskimo White Rose is a classic and elegant bloom known for its pristine white petals and beautifully structured form. Each rose features a high-centered bud that opens gracefully into a full.
   unit_of_sale:
-    stem:
+    0:
       price: 3.50
       stock_quantity: 200
       images:
         - url: /images/products/roses/stem-roses-1.jpg
           alt_text: Single White rose
-    bunch:
+    1:
       price: 18.00
       stock_quantity: 50
       images:
         - url: /images/products/roses/bunch-roses-1.jpg
           alt_text: Rose bunch
-    bouquet:
+    2:
       price: 100.00
       stock_quantity: 3
       images:

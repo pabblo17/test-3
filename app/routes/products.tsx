@@ -1,7 +1,6 @@
 import { redirect } from "react-router";
 import { productRepository } from "~/lib/repository.server";
-import categoriesJson from "../../data/categories.json";
-import unitsJson from "../../data/unit-of-sale.json";
+import { getCategoryKeys, getUnitOfSaleKeys, getCategoryLabel, getUnitOfSaleLabel } from "~/constants/constants";
 import { useState } from "react";
 import { ProductList } from "~/components/products/list/ProductList";
 import { ProductOptions } from "~/components/products/list/ProductOptions";
@@ -14,9 +13,9 @@ export function meta() {
   ];
 }
 
-export function loader() {
-  const products = productRepository.getAll();
-  return { products, categories: categoriesJson, units: unitsJson };
+export async function loader() {
+  const products = await productRepository.getAll();
+  return { products, categories: getCategoryKeys(), units: getUnitOfSaleKeys() };
 }
 
 export async function action({ request }: { request: Request }) {
@@ -25,7 +24,7 @@ export async function action({ request }: { request: Request }) {
 
   if (intent === "delete") {
     const id = formData.get("id") as string;
-    productRepository.delete(id);
+    await productRepository.delete(id);
     return redirect("/products");
   }
 
@@ -42,10 +41,10 @@ export async function action({ request }: { request: Request }) {
   return null;
 }
 
-export default function Products({ loaderData }: { loaderData: { products: Product[], categories: string[], units: string[] } }) {
+export default function Products({ loaderData }: { loaderData: { products: Product[], categories: number[], units: number[] } }) {
   const { products, categories, units } = loaderData;
   const [search, setSearch] = useState("");
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
 
   const nameById = new Map(products.map(p => [p.id, p.name.toLowerCase()]));
 
@@ -57,7 +56,7 @@ export default function Products({ loaderData }: { loaderData: { products: Produ
   });
 
   const handleSearchChange = (newSearch: string) => setSearch(newSearch);
-  const handleCategoryChange = (cats: string[]) => setSelectedCategories(cats);
+  const handleCategoryChange = (cats: number[]) => setSelectedCategories(cats);
 
   return (
     <div className="container mx-auto px-4 py-8">
