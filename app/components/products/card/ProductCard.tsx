@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardContent, CardFooter } from "~/components/ui/card";
 import { ProductCardMenu } from "./ProductCardMenu";
 import type { Product } from "~/domain/product";
@@ -9,13 +9,27 @@ interface ProductCardProps {
   product: Product;
   categories: number[];
   units: number[];
+  sort: "name" | "price-stem" | "price-bunch" | "price-bouquet";
 }
 
-export function ProductCard({ product, categories, units }: ProductCardProps) {
+export function ProductCard({ product, categories, units, sort }: ProductCardProps) {
   const availableUnits = Object.keys(product.unit_of_sale);
-  const [selectedUnit, setSelectedUnit] = useState(availableUnits[0]);
+  
+  // Determine default unit based on sort
+  const getDefaultUnit = () => {
+    if (sort === "price-bunch" && availableUnits.includes("2")) return "2";
+    if (sort === "price-bouquet" && availableUnits.includes("3")) return "3";
+    return availableUnits[0];
+  };
+  
+  const [selectedUnit, setSelectedUnit] = useState(getDefaultUnit());
   const [showDesc, setShowDesc] = useState(false);
   const unitData = product.unit_of_sale[Number(selectedUnit)];
+
+  // Update selected unit when sort changes
+  useEffect(() => {
+    setSelectedUnit(getDefaultUnit());
+  }, [sort]);
 
   return (
     <Card className="gap-0 py-0">

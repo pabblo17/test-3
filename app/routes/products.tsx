@@ -95,6 +95,7 @@ export default function Products({ loaderData }: { loaderData: { products: Produ
             products={filteredProducts} 
             categories={categories} 
             units={units} 
+            sort={sort}
           />
         </div>
       </div>
