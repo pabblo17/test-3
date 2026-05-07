@@ -3,7 +3,7 @@ import { Card, CardHeader, CardContent, CardFooter } from "~/components/ui/card"
 import { ProductCardMenu } from "./ProductCardMenu";
 import type { Product } from "~/domain/product";
 import { ProductImage } from "./ProductImage";
-import { getCategoryLabel, getUnitOfSaleLabel } from "~/constants/constants";
+import { getCategoryLabel, getUnitOfSaleLabel, UNIT_OF_SALE_VALUES } from "~/constants/constants";
 
 interface ProductCardProps {
   product: Product;
@@ -17,8 +17,16 @@ export function ProductCard({ product, categories, units, sort }: ProductCardPro
   
   // Determine default unit based on sort
   const getDefaultUnit = () => {
-    if (sort === "price-bunch" && availableUnits.includes("2")) return "2";
-    if (sort === "price-bouquet" && availableUnits.includes("3")) return "3";
+    // Find unit keys by their labels from constants
+    const bunchKey = Object.keys(UNIT_OF_SALE_VALUES).find(
+      key => UNIT_OF_SALE_VALUES[key as unknown as keyof typeof UNIT_OF_SALE_VALUES] === "bunch"
+    );
+    const bouquetKey = Object.keys(UNIT_OF_SALE_VALUES).find(
+      key => UNIT_OF_SALE_VALUES[key as unknown as keyof typeof UNIT_OF_SALE_VALUES] === "bouquet"
+    );
+
+    if (sort === "price-bunch" && bunchKey && availableUnits.includes(bunchKey)) return bunchKey;
+    if (sort === "price-bouquet" && bouquetKey && availableUnits.includes(bouquetKey)) return bouquetKey;
     return availableUnits[0];
   };
   
