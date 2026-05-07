@@ -22,3 +22,113 @@
           alt_text: Rose bouquet
         - url: /images/products/roses/bouquet-roses-1-2.jpg
           alt_text: Rose bouquet
+- name: Romantic Antique Pink Cabbage Garden Rose
+  category: 0
+  description: Get to know the Cabbage Garden Rose Romantic in Antique Pink, a captivating garden rose boasting a delightful vintage pink hue.
+  unit_of_sale:
+    0:
+      price: 4.50
+      stock_quantity: 10
+      images:
+        - url: /images/products/roses/stem-cabbage-garden-rose-romantic-antique-pink-wholesale-flowers-stem_818a7_466e4_02727e5f-8663-48c3-b807-d0a676ed2dc7.jpg
+          alt_text: Romantic Antique Pink Cabbage Garden Rose stem
+    1:
+      price: 120.00
+      stock_quantity: 30
+      images:
+        - url: /images/products/roses/bunch-cabbage-garden-rose-romantic-antique-pink-wholesale-flowers-close-up_764be_l6jd4.jpg
+          alt_text: Romantic Antique Pink Cabbage Garden Rose bunch
+    2:
+      price: 85.00
+      stock_quantity: 1
+      images:
+        - url: /images/products/roses/bouquet-cabbage-garden-rose-romantic-antique-pink-wholesale-flowers-vase_fc267_n5te4_92a55968-e046-4fbf-a44c-8b7e13e5d313.jpg
+          alt_text: Romantic Antique Pink Cabbage Garden Rose bouquet
+- name: Russian White Fresh Tulips
+  category: 1
+  description: Create a romantic look with Russian White Fresh Tulips. Tulips have tight heads with large, velvety petals that gradually open into a bowl-shaped bloom.
+  unit_of_sale:
+    0:
+      price: 8.50
+      stock_quantity: 110
+      images:
+        - url: /images/products/tulips/stem-antartica-tulip-holex-side-350_f32ece0a_f5mt1_a96efb88-1e27-4920-b3b1-adf8f7a128d0.jpg
+          alt_text: Russian White Fresh Tulips stem
+    1:
+      price: 120.00
+      stock_quantity: 302
+      images:
+        - url: /images/products/tulips/bunch-antartica-tulip-holex-closeup-350_8e2ba622_w5zs1_7aff836e-529b-433d-832c-f339b9429fe7.jpg
+          alt_text: Russian White Fresh Tulips bunch
+    2:
+      price: 85.00
+      stock_quantity: 11
+      images:
+        - url: /images/products/tulips/bouquet-antartica-tulip-holex-bunch-350_8bf3a986_h4wu1_900cb489-8b88-4ff4-bfd4-24a85bb7713f.jpg
+          alt_text: Russian White Fresh Tulips bouquet
+- name: Vincent Choice Sunflowers
+  category: 2
+  description: Create a romantic look with Russian White Fresh Tulips. Tulips have tight heads with large, velvety petals that gradually open into a bowl-shaped bloom.
+  unit_of_sale:
+    0:
+      price: 2.50
+      stock_quantity: 110
+      images:
+        - url: /images/products/sunflowers/stem-vincent-choice-wholesale-flowers-stem_4c225_uxqg4.jpg
+          alt_text: Vincent Choice Sunflowers stem
+    1:
+      price: 80.00
+      stock_quantity: 302
+      images:
+        - url: /images/products/sunflowers/bunch-vincent-choice-wholesale-flowers-close-up_bc0b6_by3g4.jpg
+          alt_text: Vincent Choice Sunflowers bunch
+    2:
+      price: 68.00
+      stock_quantity: 11
+      images:
+        - url: /images/products/sunflowers/bouquet-vincent-choice-wholesale-flowers-vase_83d7d_dxdh4.jpg
+          alt_text: Vincent Choice Sunflowers bouquet
+- name: Ivory White Hydrangea Flower
+  category: 3
+  description: Create a romantic look with Russian White Fresh Tulips. Tulips have tight heads with large, velvety petals that gradually open into a bowl-shaped bloom.
+  unit_of_sale:
+    0:
+      price: 2.50
+      stock_quantity: 110
+      images:
+        - url: /images/products/hydrangeas/stem-hydrangea-ivory-white-flower-wholesale-flowers-stem_36e2f_9onl4.jpg
+          alt_text: Ivory White Hydrangea Flower stem
+    1:
+      price: 80.00
+      stock_quantity: 302
+      images:
+        - url: /images/products/hydrangeas/bounch-hydrangea-ivory-white-flower-wholesale-flowers-close-up_013f4_snam4_6f650ac3-37e1-47c4-8089-7ed22c34311f.jpg
+          alt_text: Ivory White Hydrangea Flower bunch
+    2:
+      price: 68.00
+      stock_quantity: 11
+      images:
+        - url: /images/products/hydrangeas/bouquet-hydrangea-ivory-white-flower-wholesale-flowers-vase_fa0ac_qo0l4.jpg
+          alt_text: Ivory White Hydrangea Flower bouquet
+- name: Snapdragon Farm Mix Flower
+  category: 4
+  description: A fresh flower, Snapdragon is known for its wispy jaw-like upper and lower petals.
+  unit_of_sale:
+    0:
+      price: 3.20
+      stock_quantity: 110
+      images:
+        - url: /images/products/mixed/stem-mixed_snapdragon_flower_300_aoyw2.jpg
+          alt_text: Snapdragon Farm Mix Flower stem
+    1:
+      price: 102.00
+      stock_quantity: 302
+      images:
+        - url: /images/products/mixed/bunch-on-cloud-wine-diy-flower-combo-pack-diy-wedding-flower-kit-close-up_ade37.jpg
+          alt_text: Snapdragon Farm Mix Flower bunch
+    2:
+      price: 78.00
+      stock_quantity: 11
+      images:
+        - url: /images/products/mixed/bouquet-sugar-plum-bouquet-bar-flower-kit-diy-wedding-flower-kit-recipe_01dc5.jpg
+          alt_text: Snapdragon Farm Mix Flower bouquet
